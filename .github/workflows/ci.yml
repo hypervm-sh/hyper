@@ -428,7 +428,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/hyper-e2e-image
-          key: e2e-image-public.ecr.aws-docker-library-alpine-3.19-v1
+          key: e2e-images-v1
 
       - name: Serve E2E image from local mirror
         run: HYPER_E2E_IMAGE_CACHE="$HOME/.cache/hyper-e2e-image" .github/scripts/e2e-image-mirror.sh

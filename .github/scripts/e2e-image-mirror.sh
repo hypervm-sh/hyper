@@ -13,35 +13,50 @@
 # Run after the host is provisioned (skopeo installed), with passwordless sudo.
 set -euo pipefail
 
-image="${HYPER_E2E_IMAGE:-public.ecr.aws/docker/library/alpine:3.19}"
+images=(
+  "${HYPER_E2E_IMAGE:-public.ecr.aws/docker/library/alpine:3.19}"
+  "${HYPER_E2E_PYTHON_IMAGE:-public.ecr.aws/docker/library/python:3.12-alpine3.19}"
+)
 cache="${HYPER_E2E_IMAGE_CACHE:?set HYPER_E2E_IMAGE_CACHE to the cached OCI layout dir}"
 mirror=127.0.0.1:5000
 
-registry="${image%%/*}"
-path="${image#*/}"
-tag="${path##*:}"
+layout_of() {
+  local path="${1#*/}"
+  echo "$cache/${path/://}"
+}
 
 # Seeding a cold cache is itself an upstream pull, which the same rate limit can
 # refuse. ECR's docker/library/* republishes Docker Hub's official images with
 # identical digests, so Docker Hub (a separate quota) is an exact fallback.
-sources=("docker://$image")
-if [[ $image == public.ecr.aws/docker/library/* ]]; then
-  sources+=("docker://docker.io/library/${image#public.ecr.aws/docker/library/}")
-fi
-
+#
 # --multi-arch all keeps the index: the loader picks the entry for the node's
 # architecture, so a single-arch copy would not be a faithful stand-in.
-if [[ ! -e "$cache/index.json" ]]; then
+seed() {
+  local image="$1" layout src
+  layout="$(layout_of "$image")"
+  if [[ -e "$layout/index.json" ]]; then
+    return
+  fi
+
+  local sources=("docker://$image")
+  if [[ $image == public.ecr.aws/docker/library/* ]]; then
+    sources+=("docker://docker.io/library/${image#public.ecr.aws/docker/library/}")
+  fi
+
   for src in "${sources[@]}"; do
-    rm -rf "$cache" && mkdir -p "$cache"
-    skopeo copy --multi-arch all --retry-times 3 "$src" "oci:$cache:$tag" && break
+    rm -rf "$layout" && mkdir -p "$layout"
+    if skopeo copy --multi-arch all --retry-times 3 "$src" "oci:$layout:${image##*:}"; then
+      return
+    fi
     echo "seeding from $src failed; trying the next source" >&2
   done
-  if [[ ! -e "$cache/index.json" ]]; then
-    echo "could not seed $image from any source" >&2
-    exit 1
-  fi
-fi
+  echo "could not seed $image from any source" >&2
+  return 1
+}
+
+for image in "${images[@]}"; do
+  seed "$image"
+done
 
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get install -y docker-registry
@@ -61,11 +76,13 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
-skopeo copy --multi-arch all --dest-tls-verify=false \
-  "oci:$cache:$tag" "docker://$mirror/$path"
-
 sudo mkdir -p /etc/containers/registries.conf.d
-sudo tee /etc/containers/registries.conf.d/50-hyper-e2e-mirror.conf >/dev/null <<EOF
+for image in "${images[@]}"; do
+  registry="${image%%/*}"
+  skopeo copy --multi-arch all --dest-tls-verify=false \
+    "oci:$(layout_of "$image"):${image##*:}" "docker://$mirror/${image#*/}"
+
+  sudo tee "/etc/containers/registries.conf.d/50-hyper-e2e-mirror-$registry.conf" >/dev/null <<EOF
 [[registry]]
 prefix = "$registry"
 location = "$registry"
@@ -75,4 +92,5 @@ location = "$mirror"
 insecure = true
 EOF
 
-echo "mirroring $registry via $mirror (seeded with $image)"
+  echo "mirroring $registry via $mirror (seeded with $image)"
+done
