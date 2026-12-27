@@ -17,30 +17,38 @@ defmodule Hyper.E2e.GuestMemoryPressureTest do
 
   @image System.get_env("HYPER_E2E_IMAGE", "public.ecr.aws/docker/library/alpine:3.19")
 
-  test "a guest out of RAM OOM-kills its own process and keeps running" do
-    {:ok, img_id} = Hyper.Img.OciLoader.load(@image)
-    {:ok, vm} = Hyper.create_vm(%Hyper.Vm.Spec{img_id: img_id, type: :micro})
-    on_exit(fn -> Hyper.Node.stop_image_vm(vm) end)
+  for {pace, chunk} <- [
+        {"in big steps", Unit.Information.mib(16)},
+        {"in small steps", Unit.Information.kib(64)}
+      ] do
+    @chunk Unit.Information.as_bytes(chunk)
 
-    boot_id = ["/bin/cat", "/proc/sys/kernel/random/boot_id"]
-    assert {:ok, %{exit_code: 0, stdout: booted}} = await_exec(vm, boot_id, :timer.minutes(3))
+    test "a guest that runs out of RAM #{pace} OOM-kills its own process and keeps running" do
+      {:ok, img_id} = Hyper.Img.OciLoader.load(@image)
+      {:ok, vm} = Hyper.create_vm(%Hyper.Vm.Spec{img_id: img_id, type: :micro})
+      on_exit(fn -> Hyper.Node.stop_image_vm(vm) end)
 
-    fill = ["/bin/dd", "if=/dev/zero", "of=/root/fill", "bs=1M", "count=300", "conv=fsync"]
-    assert {:ok, %{exit_code: 0}} = Hyper.exec(vm, fill, timeout: :timer.minutes(3))
+      boot_id = ["/bin/cat", "/proc/sys/kernel/random/boot_id"]
+      assert {:ok, %{exit_code: 0, stdout: booted}} = await_exec(vm, boot_id, :timer.minutes(3))
 
-    chunk = Unit.Information.as_bytes(Unit.Information.mib(16))
+      fill = ["/bin/dd", "if=/dev/zero", "of=/root/fill", "bs=1M", "count=300", "conv=fsync"]
+      assert {:ok, %{exit_code: 0}} = Hyper.exec(vm, fill, timeout: :timer.minutes(3))
 
-    bomb = [
-      "/bin/sh",
-      "-c",
-      ~s|awk 'BEGIN { while (1) a[i++] = sprintf("%#{chunk}s", "") }'; echo $?|
-    ]
+      bomb = [
+        "/bin/sh",
+        "-c",
+        ~s|awk 'BEGIN { while (1) a[i++] = sprintf("%#{@chunk}s", "") }'; echo $?|
+      ]
 
-    assert {:ok, %{exit_code: 0, stdout: "137\n"}} =
-             Hyper.exec(vm, bomb, timeout: :timer.minutes(2))
+      assert {:ok, %{exit_code: 0, stdout: "137\n"}} =
+               Hyper.exec(vm, bomb, timeout: :timer.seconds(15))
 
-    assert {:ok, %{exit_code: 0, stdout: ^booted}} = Hyper.exec(vm, boot_id, timeout: 10_000)
-    assert {:ok, %{exit_code: 0, stdout: dmesg}} = Hyper.exec(vm, ["/bin/dmesg"], timeout: 10_000)
-    assert dmesg =~ ~r/Killed process \d+ \(awk\)/
+      assert {:ok, %{exit_code: 0, stdout: ^booted}} = Hyper.exec(vm, boot_id, timeout: 10_000)
+
+      assert {:ok, %{exit_code: 0, stdout: dmesg}} =
+               Hyper.exec(vm, ["/bin/dmesg"], timeout: 10_000)
+
+      assert dmesg =~ ~r/Killed process \d+ \(awk\)/
+    end
   end
 end
