@@ -9,7 +9,7 @@
   <a href="https://github.com/hypervm-sh/hyper/commits/main"><img src="https://img.shields.io/github/last-commit/hypervm-sh/hyper.svg" alt="Last commit" /></a>
   <a href="https://codecov.io/gh/hypervm-sh/hyper"><img src="https://codecov.io/gh/hypervm-sh/hyper/branch/main/graph/badge.svg" alt="Coverage" /></a>
   <a href="https://discord.gg/hypervm"><img src="https://img.shields.io/discord/1503184719578136576?logo=discord&label=discord" alt="Discord" /></a>
-  <a href="https://deepwiki.com/hypervm-sh/hyper"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
+  <a href="https://deepwiki.com/hypervm-sh/hyper"><img src="https://img.shields.io/badge/Ask-DeepWiki-blue.svg" alt="Ask DeepWiki" /></a>
   <img src="https://img.shields.io/badge/elixir-~%3E%201.20-4B275F.svg" alt="Elixir ~> 1.20" />
 </p>
 
