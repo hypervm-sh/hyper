@@ -119,4 +119,4 @@ reproduction. For anything security-sensitive, **do not open a public issue**
 -- follow [SECURITY.md](SECURITY.md) instead.
 
 You can also ask questions in the [community
-Discord](https://discord.gg/hm-dev).
+Discord](https://discord.gg/hypervm).

@@ -8,7 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/hexpm/l/hypervm.svg" alt="License: MIT" /></a>
   <a href="https://github.com/hypervm-sh/hyper/commits/main"><img src="https://img.shields.io/github/last-commit/hypervm-sh/hyper.svg" alt="Last commit" /></a>
   <a href="https://codecov.io/gh/hypervm-sh/hyper"><img src="https://codecov.io/gh/hypervm-sh/hyper/branch/main/graph/badge.svg" alt="Coverage" /></a>
-  <a href="https://discord.gg/hm-dev"><img src="https://img.shields.io/discord/1503184719578136576?logo=discord&label=discord" alt="Discord" /></a>
+  <a href="https://discord.gg/hypervm"><img src="https://img.shields.io/discord/1503184719578136576?logo=discord&label=discord" alt="Discord" /></a>
   <a href="https://deepwiki.com/hypervm-sh/hyper"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
   <img src="https://img.shields.io/badge/elixir-~%3E%201.20-4B275F.svg" alt="Elixir ~> 1.20" />
 </p>
@@ -113,7 +113,7 @@ not enjoy existing products:
   do not want to maintain your code and want a Slack channel with really awesome
   people, go with Daytona.** Hyper is a technical-first product, and
   consequently we do not offer guaranteed support, SLAs, or polished SDKs. There
-  is a [community Discord](https://discord.gg/hm-dev) where you can ask
+  is a [community Discord](https://discord.gg/hypervm) where you can ask
   questions, but please do not expect dedicated support.
 - [Freestyle.sh](https://www.freestyle.sh/) is amazing in terms of performance,
   and probably beats Hyper on performance alone, however, the incredible
