@@ -28,10 +28,12 @@ defmodule Hyper.E2e.GuestMemoryPressureTest do
     fill = ["/bin/dd", "if=/dev/zero", "of=/root/fill", "bs=1M", "count=300", "conv=fsync"]
     assert {:ok, %{exit_code: 0}} = Hyper.exec(vm, fill, timeout: :timer.minutes(3))
 
+    chunk = Unit.Information.as_bytes(Unit.Information.mib(16))
+
     bomb = [
       "/bin/sh",
       "-c",
-      ~S|awk 'BEGIN { while (1) a[i++] = sprintf("%65536s", "") }'; echo $?|
+      ~s|awk 'BEGIN { while (1) a[i++] = sprintf("%#{chunk}s", "") }'; echo $?|
     ]
 
     assert {:ok, %{exit_code: 0, stdout: "137\n"}} =
