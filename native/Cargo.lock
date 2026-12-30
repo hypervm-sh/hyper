@@ -933,7 +933,7 @@ dependencies = [
 
 [[package]]
 name = "hyper-guest-agent"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hyperrs-linux",
  "nix 0.29.0",
@@ -953,7 +953,7 @@ dependencies = [
 
 [[package]]
 name = "hyper-suidhelper"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "assert_cmd",
  "assert_fs",
@@ -1016,7 +1016,7 @@ dependencies = [
 
 [[package]]
 name = "hyperrs-elfsum"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "blake3",
  "object",
@@ -1049,7 +1049,7 @@ dependencies = [
 
 [[package]]
 name = "hyperrs-fs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "assert_fs",
  "derive_more",
@@ -1066,7 +1066,7 @@ dependencies = [
 
 [[package]]
 name = "hyperrs-linux"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "assert_fs",
  "derive_more",
@@ -1091,7 +1091,7 @@ dependencies = [
 
 [[package]]
 name = "hyperrs-process"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "assert_fs",
  "derive_more",

@@ -81,6 +81,7 @@ defmodule Hyper.MixProject do
       # still use their native lexers; this fills the rest in one dep.
       {:makeup_syntect, "~> 0.1", only: :dev, runtime: false},
       {:ecto_sql, "~> 3.13"},
+      {:plug_cowboy, "~> 2.7"},
       {:grpc, "~> 1.1"},
       {:gun, "~> 2.0"},
       {:grpc_server, "~> 1.1"},
@@ -104,7 +105,8 @@ defmodule Hyper.MixProject do
       # load hyper's `config/` or aliases. So the generator must be available in
       # every env that compiles hyper (deps included). `runtime: false` keeps it
       # compile-only and out of releases.
-      {:oapi_generator, "~> 0.4.0", runtime: false}
+      {:oapi_generator, "~> 0.4.0", runtime: false},
+      {:open_api_spex, "~> 3.21"}
     ]
   end
 
